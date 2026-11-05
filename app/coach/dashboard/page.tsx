@@ -202,6 +202,27 @@ function UploadTab({ user, flash }: any) {
     })
   }
 
+  // guest-player-import: ask the server to create a private placeholder player
+  // for a name nobody has signed up under yet (also adds them to this coach's roster)
+  async function createGuestPlayer(firstName: string, lastName: string): Promise<{ playerId: string } | null> {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession()
+      const res = await fetch('/api/coach/create-guest-player', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionData.session?.access_token ?? ''}`,
+        },
+        body: JSON.stringify({ firstName, lastName }),
+      })
+      if (!res.ok) return null
+      const json = await res.json()
+      return json?.playerId ? { playerId: json.playerId as string } : null
+    } catch {
+      return null
+    }
+  }
+
   async function handleImport() {
     if (!opponent.trim()) { flash('Please enter the opponent name', true); return }
     if (parsedRows.length === 0) { flash('Please upload a GameChanger CSV first', true); return }
@@ -211,6 +232,7 @@ function UploadTab({ user, flash }: any) {
     const unmatched: string[] = []
     const duplicates: string[] = []
     const playerLogged: string[] = []
+    const guestsCreated: string[] = [] // guest-player-import
 
     for (const row of parsedRows) {
       const firstName = row['First']?.trim()
@@ -260,17 +282,29 @@ function UploadTab({ user, flash }: any) {
         })
       }
 
-      if (!playerUser) {
-        unmatched.push(fullName)
-        continue
-      }
-      const playerProfile = Array.isArray(playerUser.player_profile)
-        ? playerUser.player_profile[0]
-        : playerUser.player_profile
-
-      if (!playerProfile?.id) {
-        unmatched.push(fullName)
-        continue
+      let playerProfile: any = null
+      if (playerUser) {
+        playerProfile = Array.isArray(playerUser.player_profile)
+          ? playerUser.player_profile[0]
+          : playerUser.player_profile
+        if (!playerProfile?.id) {
+          unmatched.push(fullName)
+          continue
+        }
+      } else {
+        // guest-player-import: nobody by this name exists yet - create a private guest
+        if (firstName.replace(/[^A-Za-z]/g, '').length < 2) {
+          // only an initial (e.g. "J Forste"): too ambiguous to create a guest from
+          unmatched.push(fullName)
+          continue
+        }
+        const guest = await createGuestPlayer(firstName, lastName)
+        if (!guest) {
+          unmatched.push(fullName)
+          continue
+        }
+        playerProfile = { id: guest.playerId }
+        guestsCreated.push(fullName)
       }
 
       let wasOverwrite = false
@@ -361,7 +395,7 @@ function UploadTab({ user, flash }: any) {
       }
     }
 
-    setImportResults({ matched, unmatched, duplicates, playerLogged })
+    setImportResults({ matched, unmatched, duplicates, playerLogged, guestsCreated })
     setImporting(false)
 
     if (matched.length > 0) {
@@ -568,6 +602,22 @@ function UploadTab({ user, flash }: any) {
             </div>
           )}
 
+          {importResults.guestsCreated?.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: '#0C447C', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6 }}>
+                🆕 Created as guests and added to your roster ({importResults.guestsCreated.length})
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {importResults.guestsCreated.map((name: string) => (
+                  <span key={name} style={{ background: '#E3F2FD', color: '#0C447C', padding: '3px 10px', borderRadius: 10, fontSize: 12 }}>{name}</span>
+                ))}
+              </div>
+              <p style={{ fontSize: 12, color: '#73726c', margin: '8px 0 0', lineHeight: 1.5 }}>
+                These players weren't in Diamond IQ yet, so they now have private guest profiles on your roster and this game's stats were saved. Check the spelling. If a family signs up later, ask us to link them to the real account.
+              </p>
+            </div>
+          )}
+
           {importResults.unmatched.length > 0 && (
             <div>
               <div style={{ fontSize: 12, fontWeight: 600, color: '#B71C1C', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6 }}>
@@ -579,7 +629,7 @@ function UploadTab({ user, flash }: any) {
                 ))}
               </div>
               <p style={{ fontSize: 12, color: '#73726c', margin: '8px 0 0', lineHeight: 1.5 }}>
-                These players don't have Diamond IQ accounts yet. Once they sign up, you can re-import this game or ask them to log it manually.
+                These rows could not be imported. Try the upload again, and let us know if it keeps happening.
               </p>
             </div>
           )}
