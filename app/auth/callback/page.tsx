@@ -71,7 +71,9 @@ export default function AuthCallback() {
 
       // Recovery links need an actual new-password form — every other
       // link type just confirms and sends the user on their way.
-      setStatus(type === 'recovery' ? 'set_password' : 'success')
+      // callback-invite-password-v1: invite links get the same form, because an
+      // invited person has no password yet and could never sign in again.
+      setStatus(type === 'recovery' || type === 'invite' ? 'set_password' : 'success')
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : 'This link is invalid or has expired.')
       setStatus('error')
