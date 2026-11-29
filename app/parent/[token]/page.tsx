@@ -40,6 +40,7 @@ export default function ParentView({ params }: { params: Promise<{ token: string
   const [showLogin, setShowLogin] = useState(false)
   const [parentEmail, setParentEmail] = useState('')
   const [parentPassword, setParentPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('') // parent-set-password-v1
   const [parentName, setParentName] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
@@ -94,10 +95,25 @@ export default function ParentView({ params }: { params: Promise<{ token: string
       setAuthError('Please enter your name')
       return
     }
+    // parent-set-password-v1: an invited parent has no password yet. Without
+    // one they could never sign in again after this visit.
+    if (parentPassword.length < 8) {
+      setAuthError('Please choose a password of at least 8 characters')
+      return
+    }
+    if (parentPassword !== confirmPassword) {
+      setAuthError('The two passwords do not match')
+      return
+    }
     if (!pendingAuthUser) return
     setCompletingProfile(true)
     setAuthError('')
     try {
+      const { error: pwError } = await supabase.auth.updateUser({ password: parentPassword })
+      // A retry after a later step failed re-sends the same password; that is fine.
+      if (pwError && !/different from the old|same_password/i.test(String((pwError as any).code ?? '') + ' ' + pwError.message)) {
+        throw pwError
+      }
       const { error: userError } = await supabase.from('users').insert({
         id: pendingAuthUser.id,
         email: pendingAuthUser.email,
@@ -405,11 +421,15 @@ export default function ParentView({ params }: { params: Promise<{ token: string
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>👋 Welcome!</h3>
             <p style={{ fontSize: 13, color: '#73726c', marginBottom: 16 }}>
-              You're verified — just add your name to finish linking to {player.user?.name?.split(' ')[0]}'s profile.
+              You're verified — add your name and choose a password to finish linking to {player.user?.name?.split(' ')[0]}'s profile. You will use this password to sign in next time.
             </p>
             {authError && <div style={{ color: '#CC2E2E', fontSize: 13, marginBottom: 8 }}>{authError}</div>}
             <input className={styles.input} value={parentName} onChange={e => setParentName(e.target.value)}
               placeholder="Your full name" style={{ marginBottom: 12 }} />
+            <input className={styles.input} type="password" value={parentPassword} onChange={e => setParentPassword(e.target.value)}
+              placeholder="Create a password (8+ characters)" autoComplete="new-password" style={{ marginBottom: 12 }} />
+            <input className={styles.input} type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+              placeholder="Type the password again" autoComplete="new-password" style={{ marginBottom: 12 }} />
             <button className={styles.saveBtn} onClick={handleCompleteProfile} disabled={completingProfile}>
               {completingProfile ? 'Saving...' : 'Continue'}
             </button>
