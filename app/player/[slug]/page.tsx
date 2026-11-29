@@ -44,7 +44,7 @@ export default function PlayerPublicProfile({ params }: { params: Promise<{ slug
       .from('player_profiles')
       .select(`
         id, user_id, public_slug, positions, grad_year, high_school, travel_team, state,
-        height_in, weight_lbs, bats, throws, gpa, sat, act, bio, diq_score, photo_url,
+        height_in, weight_lbs, bats, throws, bio, diq_score, photo_url,
         hittrax_visible,
         user:users(name)
       `)
@@ -57,7 +57,14 @@ export default function PlayerPublicProfile({ params }: { params: Promise<{ slug
       return
     }
 
-    setPlayer(profile)
+    // web-player-academics-v1: academics live in their own table; the database
+    // only returns them when this visitor is allowed to see them.
+    const { data: acad } = await supabase
+      .from('player_academics')
+      .select('gpa, sat, act')
+      .eq('player_id', profile.id)
+      .maybeSingle()
+    setPlayer({ ...profile, gpa: acad?.gpa ?? null, sat: acad?.sat ?? null, act: acad?.act ?? null })
 
     // Load follower count (coaches and scouts following this player)
     const { count } = await supabase
