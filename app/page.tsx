@@ -19,7 +19,7 @@ export default function Home() {
           <a href="https://player.iqbio.io/login" className={styles.navLink}>Player Login</a>
           <Link href="/coach/login" className={styles.navLink}>Coach Login</Link>
           <Link href="/facility/login" className={styles.navLink}>Facility Portal</Link>
-          <Link href="#access" className={styles.navCta}>Request Access</Link>
+          <Link href="#access" className={styles.navCta}>Get the App</Link>
         </div>
       </nav>
 
@@ -36,7 +36,7 @@ export default function Home() {
             Diamond IQ connects players with coaches, scouts, and facilities through verified measurables — not self-reported stats. Every number in your profile is confirmed by a coach or a certified facility.
           </p>
           <div className={styles.heroCtas}>
-            <Link href="#access" className={styles.btnPrimary}>Request Access</Link>
+            <Link href="#access" className={styles.btnPrimary}>Get the App</Link>
             <Link href="/facilities" className={styles.btnSecondary}>Find a Facility</Link>
           </div>
         </div>
@@ -161,14 +161,13 @@ export default function Home() {
       {/* REQUEST ACCESS */}
       <section className={styles.download} id="access">
         <div className={styles.downloadInner}>
-          <div className={styles.sectionLabel} style={{ color: 'var(--gold)' }}>Invite Only</div>
-          <h2 className={styles.downloadTitle}>Request Access</h2>
+          <div className={styles.sectionLabel} style={{ color: 'var(--gold)' }}>Get Started</div>
+          <h2 className={styles.downloadTitle}>Get the App</h2>
           <p className={styles.downloadSub}>
-            Diamond IQ is currently invite-only as we onboard our founding facilities and players. 
-            Request access and we'll reach out within 24 hours.
+            Download Diamond IQ Baseball on iPhone or Android and create your account in the app.
           </p>
-          <RequestAccessForm />
-          <p className={styles.downloadNote}>Players, coaches, scouts, and facilities welcome.</p>
+          {SHOW_REQUEST_FORM && <RequestAccessForm />}
+          <p className={styles.downloadNote}>Players, coaches, scouts, and facilities welcome. Parents join when a player invites them by email.</p>
           <div className={styles.storeButtons}>
             <a href="https://apps.apple.com/app/id6765897916" className={styles.storeBtn} target="_blank" rel="noopener noreferrer">
               <span className={styles.storeBtnIcon}>🍎</span>
@@ -208,6 +207,9 @@ export default function Home() {
     </main>
   )
 }
+
+// home-get-the-app-v1: the request form only opened an email draft, so it is hidden. Set to true to show it again.
+const SHOW_REQUEST_FORM = false
 
 function RequestAccessForm() {
   const [name, setName] = useState('')
