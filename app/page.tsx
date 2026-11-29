@@ -19,7 +19,7 @@ export default function Home() {
           <a href="https://player.iqbio.io/login" className={styles.navLink}>Player Login</a>
           <Link href="/coach/login" className={styles.navLink}>Coach Login</Link>
           <Link href="/facility/login" className={styles.navLink}>Facility Portal</Link>
-          <Link href="#access" className={styles.navCta}>Get the App</Link>
+          <a href="#access" className={styles.navCta}>Get the App</a>
         </div>
       </nav>
 
@@ -36,7 +36,7 @@ export default function Home() {
             Diamond IQ connects players with coaches, scouts, and facilities through verified measurables — not self-reported stats. Every number in your profile is confirmed by a coach or a certified facility.
           </p>
           <div className={styles.heroCtas}>
-            <Link href="#access" className={styles.btnPrimary}>Get the App</Link>
+            <a href="#access" className={styles.btnPrimary}>Get the App</a>
             <Link href="/facilities" className={styles.btnSecondary}>Find a Facility</Link>
           </div>
         </div>
@@ -210,6 +210,7 @@ export default function Home() {
 
 // home-get-the-app-v1: the request form only opened an email draft, so it is hidden. Set to true to show it again.
 const SHOW_REQUEST_FORM = false
+// home-anchor-fix-v1: the two Get the App buttons are plain <a> links so one click jumps to the section
 
 function RequestAccessForm() {
   const [name, setName] = useState('')
