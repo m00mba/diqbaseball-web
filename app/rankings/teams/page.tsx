@@ -110,8 +110,7 @@ export default function TeamRankingsPage() {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 600 }}>{t.name}</div>
             <div style={{ fontSize: 13, color: '#73726c', marginTop: 2 }}>
-              {[t.state, t.classification ? `Class ${t.classification}` : null, t.age_group, t.record_w !== null ? `${t.record_w}-${t.record_l ?? 0}` : null,
-                t.maxpreps_rank ? `MaxPreps #${t.maxpreps_rank} in class` : null].filter(Boolean).join(' · ')}
+              {[t.state, t.classification ? `Class ${t.classification}` : null, t.age_group, t.record_w !== null ? `${t.record_w}-${t.record_l ?? 0}` : null].filter(Boolean).join(' · ')}
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -131,7 +130,7 @@ export default function TeamRankingsPage() {
       )}
 
       <p style={{ marginTop: 28, fontSize: 12, color: '#73726c', lineHeight: 1.5 }}>
-        The Diamond IQ team score combines each team&apos;s ranking, win percentage and classification level. For high school teams it also counts the verified exit velocity of their Diamond IQ players. Rankings are from MaxPreps. MaxPreps is a trademark of its owner and is not affiliated with Diamond IQ Baseball.
+        Teams are ranked by the Diamond IQ team score, our own Diamond IQ calculation. It combines win percentage, classification level and outside rankings such as MaxPreps. For high school teams it also counts the verified exit velocity of their Diamond IQ players. MaxPreps is a trademark of its owner and is not affiliated with Diamond IQ Baseball.
       </p>
     </main>
   )
