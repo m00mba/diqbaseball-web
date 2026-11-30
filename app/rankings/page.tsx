@@ -45,7 +45,11 @@ export default function RankingsPage() {
   return (
     <main style={{ maxWidth: 760, margin: '0 auto', padding: '32px 16px 64px', fontFamily: '-apple-system, system-ui, Segoe UI, Roboto, sans-serif', color: '#1a1a1a' }}>
       <a href="/" style={{ color: NAVY, fontSize: 14, textDecoration: 'none' }}>&larr; Diamond IQ Baseball</a>
-      <h1 style={{ color: NAVY, fontSize: 30, margin: '16px 0 4px' }}>Top Players</h1>
+      <h1 style={{ color: NAVY, fontSize: 30, margin: '16px 0 12px' }}>Top Players</h1>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        <a href="/rankings" style={{ padding: '8px 16px', borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: 'none', border: `1px solid ${NAVY}`, background: NAVY, color: '#fff' }}>Players</a>
+        <a href="/rankings/teams" style={{ padding: '8px 16px', borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: 'none', border: `1px solid ${NAVY}`, background: '#fff', color: NAVY }}>Teams</a>
+      </div>
       <p style={{ color: '#73726c', fontSize: 14, margin: '0 0 24px', lineHeight: 1.5 }}>
         Ranked by Diamond IQ score. Only players who chose a public profile and have been active in the last 180 days appear in the public top 5.
       </p>
