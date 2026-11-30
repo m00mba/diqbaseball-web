@@ -11,6 +11,9 @@ type Row = {
   state: string | null
   diq_score: number
   is_active: boolean
+  best_exit_velo: number | null
+  best_fb_velo: number | null
+  best_sixty: number | null
 }
 
 const NAVY = '#042C53'
@@ -66,6 +69,18 @@ export default function RankingsPage() {
             <div style={{ fontSize: 13, color: '#73726c', marginTop: 2 }}>
               {[r.grad_year ? `Class of ${r.grad_year}` : null, (r.positions ?? []).join(', ') || null, r.state].filter(Boolean).join(' · ')}
             </div>
+            {(r.best_exit_velo || r.best_fb_velo || r.best_sixty) && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                {[
+                  r.best_exit_velo ? `Exit Velo ${Number(r.best_exit_velo).toFixed(1)} mph` : null,
+                  r.best_fb_velo ? `FB ${Number(r.best_fb_velo).toFixed(1)} mph` : null,
+                  r.best_sixty ? `60 yd ${Number(r.best_sixty).toFixed(2)} s` : null,
+                ].filter(Boolean).map((t) => (
+                  <span key={String(t)} style={{ fontSize: 12, color: NAVY, background: '#eef3f9', borderRadius: 6, padding: '2px 8px' }}>{t}</span>
+                ))}
+                <span style={{ fontSize: 11, color: '#73726c', alignSelf: 'center' }}>verified</span>
+              </div>
+            )}
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 22, fontWeight: 700, color: NAVY }}>{Number(r.diq_score).toFixed(1)}</div>
