@@ -97,7 +97,7 @@ export default function RankingsPage() {
         <div style={{ marginTop: 24, padding: 20, background: '#f4f7fb', borderRadius: 12, textAlign: 'center' }}>
           <div style={{ fontSize: 16, fontWeight: 600, color: NAVY, marginBottom: 6 }}>Want to see the full rankings?</div>
           <div style={{ fontSize: 14, color: '#555', marginBottom: 14 }}>Sign in to see more players, or get the app and create your own profile.</div>
-          <a href="/login" style={{ display: 'inline-block', background: NAVY, color: '#fff', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600, marginRight: 8 }}>Sign in</a>
+          <a href="/signin?next=/rankings" style={{ display: 'inline-block', background: NAVY, color: '#fff', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600, marginRight: 8 }}>Sign in</a>
           <a href="/#access" style={{ display: 'inline-block', border: `1px solid ${NAVY}`, color: NAVY, padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}>Get the App</a>
         </div>
       )}
