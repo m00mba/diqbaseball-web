@@ -16,6 +16,7 @@ export default function Home() {
         </a>
         <div className={styles.navLinks}>
           <Link href="/facilities" className={styles.navLink}>Find Facilities</Link>
+          <Link href="/rankings" className={styles.navLink}>Top Players</Link>
           <a href="https://player.iqbio.io/login" className={styles.navLink}>Player Login</a>
           <Link href="/coach/login" className={styles.navLink}>Coach Login</Link>
           <Link href="/facility/login" className={styles.navLink}>Facility Portal</Link>
@@ -193,6 +194,7 @@ export default function Home() {
           <div className={styles.footerLogo}>Diamond IQ Baseball</div>
           <div className={styles.footerLinks}>
             <Link href="/facilities">Find Facilities</Link>
+            <Link href="/rankings">Top Players</Link>
             <a href="https://player.iqbio.io/login">Player Login</a>
             <Link href="/coach/login">Coach Login</Link>
             <Link href="/facility/login">Facility Portal</Link>
