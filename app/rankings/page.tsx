@@ -10,7 +10,6 @@ type Row = {
   positions: string[] | null
   state: string | null
   diq_score: number
-  is_active: boolean
   best_exit_velo: number | null
   best_fb_velo: number | null
   best_sixty: number | null
@@ -51,7 +50,7 @@ export default function RankingsPage() {
         <a href="/rankings/teams" style={{ padding: '8px 16px', borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: 'none', border: `1px solid ${NAVY}`, background: '#fff', color: NAVY }}>Teams</a>
       </div>
       <p style={{ color: '#73726c', fontSize: 14, margin: '0 0 24px', lineHeight: 1.5 }}>
-        Ranked by Diamond IQ score. Only players who chose a public profile and have been active in the last 180 days appear in the public top 5.
+        Ranked by Diamond IQ score. Only players who chose a public profile appear here.
       </p>
 
       {loading && <p style={{ color: '#73726c' }}>Loading rankings...</p>}
@@ -63,12 +62,11 @@ export default function RankingsPage() {
 
       {rows.map((r) => (
         <a key={r.public_slug} href={`/player/${r.public_slug}`}
-          style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', marginBottom: 10, background: '#fff', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12, textDecoration: 'none', color: 'inherit', opacity: r.is_active ? 1 : 0.65 }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', marginBottom: 10, background: '#fff', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12, textDecoration: 'none', color: 'inherit' }}>
           <div style={{ width: 36, textAlign: 'center', fontSize: 20, fontWeight: 700, color: NAVY }}>{r.rank}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 600 }}>
               {r.name}
-              {!r.is_active && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 500, color: '#73726c', border: '1px solid #ccc', borderRadius: 6, padding: '1px 6px' }}>Inactive</span>}
             </div>
             <div style={{ fontSize: 13, color: '#73726c', marginTop: 2 }}>
               {[r.grad_year ? `Class of ${r.grad_year}` : null, (r.positions ?? []).join(', ') || null, r.state].filter(Boolean).join(' · ')}
