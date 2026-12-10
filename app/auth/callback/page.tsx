@@ -73,6 +73,15 @@ export default function AuthCallback() {
       // link type just confirms and sends the user on their way.
       // callback-invite-password-v1: invite links get the same form, because an
       // invited person has no password yet and could never sign in again.
+      // finish-account-v1: a confirmed sign-up with no profile yet goes to /finish to create it.
+      if (type === 'signup' || type === 'magiclink') {
+        const { data: sess } = await supabase.auth.getSession()
+        const uid = sess.session?.user.id
+        if (uid) {
+          const { data: row } = await supabase.from('users').select('id').eq('id', uid).maybeSingle()
+          if (!row) { window.location.href = '/finish'; return }
+        }
+      }
       setStatus(type === 'recovery' || type === 'invite' ? 'set_password' : 'success')
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : 'This link is invalid or has expired.')

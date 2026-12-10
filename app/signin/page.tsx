@@ -29,6 +29,13 @@ export default function SignInPage() {
       setLoading(false)
       return
     }
+    // finish-account-v1: signed in but no profile yet -> finish the account first.
+    const { data: sess } = await supabase.auth.getSession()
+    const uid = sess.session?.user.id
+    if (uid) {
+      const { data: row } = await supabase.from('users').select('id').eq('id', uid).maybeSingle()
+      if (!row) { window.location.href = '/finish'; return }
+    }
     const next = safeNext(new URLSearchParams(window.location.search).get('next'))
     window.location.href = next
   }
