@@ -12,7 +12,7 @@ const MESSAGES: Record<string, { title: string; body: string }> = {
   },
   signup: {
     title: 'Email Confirmed',
-    body: 'Your account is now verified. You can sign in to the app.',
+    body: 'Your email is confirmed. Open the Diamond IQ app and log in with your email and password to finish setting up your account.',
   },
   default: {
     title: 'Confirmed',
@@ -73,15 +73,6 @@ export default function AuthCallback() {
       // link type just confirms and sends the user on their way.
       // callback-invite-password-v1: invite links get the same form, because an
       // invited person has no password yet and could never sign in again.
-      // finish-account-v1: a confirmed sign-up with no profile yet goes to /finish to create it.
-      if (type === 'signup' || type === 'magiclink') {
-        const { data: sess } = await supabase.auth.getSession()
-        const uid = sess.session?.user.id
-        if (uid) {
-          const { data: row } = await supabase.from('users').select('id').eq('id', uid).maybeSingle()
-          if (!row) { window.location.href = '/finish'; return }
-        }
-      }
       setStatus(type === 'recovery' || type === 'invite' ? 'set_password' : 'success')
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : 'This link is invalid or has expired.')
@@ -221,13 +212,31 @@ export default function AuthCallback() {
               <div style={{ fontSize: 14, color: '#73726c', lineHeight: 1.5 }}>
                 {message.body}
               </div>
-              <Link href="/login" style={{
-                display: 'inline-block', marginTop: 24, padding: '12px 28px',
-                background: '#042C53', color: '#fff', borderRadius: 8,
-                fontSize: 14, fontWeight: 600, textDecoration: 'none',
-              }}>
-                Go to Sign In
-              </Link>
+              {/* confirm-app-only-v1: a confirmed sign-up finishes in the app, not on the web */}
+              {linkType === 'signup' ? (
+                <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <a href="https://apps.apple.com/app/id6765897916" style={{
+                    display: 'block', padding: '12px 28px', background: '#042C53', color: '#fff',
+                    borderRadius: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none',
+                  }}>
+                    Open the app on iPhone
+                  </a>
+                  <a href="https://play.google.com/store/apps/details?id=com.diqbaseball.app" style={{
+                    display: 'block', padding: '12px 28px', background: '#185FA5', color: '#fff',
+                    borderRadius: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none',
+                  }}>
+                    Open the app on Android
+                  </a>
+                </div>
+              ) : (
+                <Link href="/login" style={{
+                  display: 'inline-block', marginTop: 24, padding: '12px 28px',
+                  background: '#042C53', color: '#fff', borderRadius: 8,
+                  fontSize: 14, fontWeight: 600, textDecoration: 'none',
+                }}>
+                  Go to Sign In
+                </Link>
+              )}
             </div>
           )}
 
