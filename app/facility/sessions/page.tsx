@@ -32,6 +32,43 @@ const METRIC_UNITS: Record<string, string> = {
   arm_velo: 'mph', sixty_time: 's', fb_velo: 'mph', fb_spin_rate: 'rpm',
 }
 
+// session-report-v1: Hard Hit Avg arrives as a share (0.400) from the CSV upload but as a
+// percent (40) from the manual form. Show it, and send it to the AI, as a percent either way.
+function metricDisplayValue(key: string, value: any): string {
+  if (key === 'hard_hit_avg') {
+    const n = Number(value)
+    if (Number.isFinite(n) && n > 0 && n < 1) return String(Math.round(n * 1000) / 10)
+  }
+  return String(value)
+}
+
+// Two-column layout on wide screens, and a one-page print / PDF layout.
+const REPORT_CSS = `
+.diq-print-only{display:none}
+.diq-report-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:1150px){.diq-report-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.diq-metrics{grid-template-columns:repeat(auto-fill,minmax(118px,1fr)) !important;gap:10px !important}
+@media print{
+  @page{size:letter portrait;margin:0.4in}
+  html,body{background:#fff !important}
+  header,.no-print,.diq-sidebar,button,select,textarea{display:none !important}
+  .diq-layout{display:block !important;height:auto !important;min-height:0 !important}
+  .diq-main{width:100% !important;max-width:none !important;padding:0 !important;margin:0 !important;overflow:visible !important}
+  .diq-detail{box-shadow:none !important;border:none !important;padding:0 !important;max-width:none !important;margin:0 !important}
+  .diq-report-grid{display:block !important}
+  .diq-metrics{grid-template-columns:repeat(6,1fr) !important;gap:6px !important;margin-bottom:10px !important}
+  .diq-metric{padding:6px 4px !important;break-inside:avoid}
+  .diq-metric-value{font-size:15px !important;line-height:1.1 !important}
+  .diq-metric-label{font-size:7.5px !important}
+  .diq-ai{padding:10px !important;margin:0 0 8px !important;box-shadow:none !important}
+  .diq-ai p,.diq-ai div{font-size:10px !important;line-height:1.38 !important}
+  .diq-notes{padding:8px !important;margin:0 0 6px !important}
+  .diq-print-only{display:block !important}
+  h2,h3{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+`
+
 const MANUAL_FIELDS: Record<string, { key: string; label: string; unit: string }[]> = {
   hittrax: [
     { key: 'exit_velo', label: 'Max Exit Velo', unit: 'mph' },
@@ -299,14 +336,14 @@ export default function FacilitySessions() {
 
     const metrics = Object.entries(METRIC_LABELS)
       .filter(([key]) => selectedSession[key] != null)
-      .map(([key, label]) => `${label}: ${selectedSession[key]}${METRIC_UNITS[key] ?? ''}`)
+      .map(([key, label]) => `${label}: ${metricDisplayValue(key, selectedSession[key])}${METRIC_UNITS[key] ?? ''}`)
       .join(', ')
 
     let compareText = ''
     if (compareSession) {
       const prev = Object.entries(METRIC_LABELS)
         .filter(([key]) => compareSession[key] != null)
-        .map(([key, label]) => `${label}: ${compareSession[key]}${METRIC_UNITS[key] ?? ''}`)
+        .map(([key, label]) => `${label}: ${metricDisplayValue(key, compareSession[key])}${METRIC_UNITS[key] ?? ''}`)
         .join(', ')
       compareText = `\n\nPrevious session (${new Date(compareSession.verified_at).toLocaleDateString()}):\n${prev}`
     }
@@ -315,8 +352,12 @@ export default function FacilitySessions() {
       ? `Session type: ${selectedSession.session_type === 'tee' ? 'Off Tee' : selectedSession.session_type === 'front_toss' ? 'Front Toss' : selectedSession.session_type === 'machine' ? 'Pitching Machine' : 'Live Pitching'}${selectedSession.avg_pitch_speed ? ` at ${selectedSession.avg_pitch_speed} mph avg` : ''}`
       : 'Session type: Unknown'
 
+    const analysisRules = `Rules: Use only the numbers given below. They are a one-session summary, so you cannot see individual swings: do not describe single "outlier" swings or anything the numbers do not show. Percent metrics are already shown as percents. Do not call a metric weak or strong unless the other numbers support that, and do not make up definitions for metrics. Do not end any section with dashes or separator lines.`
+
     const prompt = compareSession
       ? `You are a professional baseball development coach analyzing HitTrax session data for ${selectedSession.player_name} at ${facilityProfile?.name}.
+
+${analysisRules}
 
 Compare these two sessions and respond in exactly three sections:
 
@@ -329,6 +370,8 @@ RECOMMENDED DRILLS: For each opportunity identified above, prescribe one specifi
 Current session (${new Date(selectedSession.verified_at).toLocaleDateString()}) — ${sessionContext}:
 ${metrics}${compareText}`
       : `You are a professional baseball development coach analyzing HitTrax session data for ${selectedSession.player_name} at ${facilityProfile?.name}.
+
+${analysisRules}
 
 Respond in exactly three sections:
 
@@ -390,7 +433,7 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
 
   const sessionMetrics = (s: Session) => Object.entries(METRIC_LABELS)
     .filter(([key]) => s[key] != null)
-    .map(([key, label]) => ({ key, label, value: s[key], unit: METRIC_UNITS[key] ?? '' }))
+    .map(([key, label]) => ({ key, label, value: metricDisplayValue(key, s[key]), unit: METRIC_UNITS[key] ?? '' }))
 
   async function handleSignOut() {
     await supabase.auth.signOut()
@@ -411,8 +454,8 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
         </div>
       </header>
 
-      <div className={styles.layout}>
-        <div className={styles.sidebar}>
+      <div className={`${styles.layout} diq-layout`}>
+        <div className={`${styles.sidebar} diq-sidebar`}>
           <div className={styles.sidebarHeader}>
             <h2 className={styles.sidebarTitle}>Session History</h2>
             <input
@@ -452,7 +495,7 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
           )}
         </div>
 
-        <div className={styles.main}>
+        <div className={`${styles.main} diq-main`}>
           {!selectedSession ? (
             <div className={styles.emptyState}>
               <div className={styles.emptyIcon}>📊</div>
@@ -460,8 +503,12 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
               <div className={styles.emptySub}>Click any session on the left to view details, edit notes, or generate an AI analysis.</div>
             </div>
           ) : (
-            <div className={styles.detail}>
+            <div className={`${styles.detail} diq-detail`}>
               {successMsg && <div className={styles.success}>{successMsg}</div>}
+              <style>{REPORT_CSS}</style>
+              <div className="diq-print-only" style={{ fontSize: 11, color: '#555', marginBottom: 6 }}>
+                {facilityProfile?.name ?? 'Diamond IQ'} · Session Report · Powered by Diamond IQ
+              </div>
 
               <div className={styles.detailHeader}>
                 <div>
@@ -472,21 +519,28 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                     {selectedSession.avg_pitch_speed && ` @ ${selectedSession.avg_pitch_speed} mph`}
                   </p>
                 </div>
-                <button className={styles.deleteBtn} onClick={deleteSession} disabled={deleting}>
-                  {deleting ? 'Deleting...' : '🗑️ Delete'}
-                </button>
+                <div className="no-print" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                  <button className={styles.saveNotesBtn} onClick={() => window.print()} style={{ marginTop: 0 }}>
+                    🖨️ Print / Save PDF
+                  </button>
+                  <button className={styles.deleteBtn} onClick={deleteSession} disabled={deleting}>
+                    {deleting ? 'Deleting...' : '🗑️ Delete'}
+                  </button>
+                </div>
               </div>
 
-              <div className={styles.metricsGrid}>
+              <div className="diq-report-grid">
+              <div className="diq-report-left">
+              <div className={`${styles.metricsGrid} diq-metrics`}>
                 {sessionMetrics(selectedSession).map(({ key, label, value, unit }) => (
-                  <div key={key} className={styles.metricCard}>
-                    <div className={styles.metricValue}>{value}{unit}</div>
-                    <div className={styles.metricLabel}>{label}</div>
+                  <div key={key} className={`${styles.metricCard} diq-metric`}>
+                    <div className={`${styles.metricValue} diq-metric-value`}>{value}{unit}</div>
+                    <div className={`${styles.metricLabel} diq-metric-label`}>{label}</div>
                   </div>
                 ))}
               </div>
 
-              <div className={styles.section}>
+              <div className={`${styles.section} no-print`}>
                 <h3 className={styles.sectionTitle}>Session Type</h3>
                 <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
                   {[
@@ -530,10 +584,10 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                 </button>
               </div>
 
-              <div className={styles.section}>
+              <div className={`${styles.section} diq-notes${editNotes.trim() ? '' : ' no-print'}`}>
                 <h3 className={styles.sectionTitle}>Session Notes</h3>
                 <textarea
-                  className={styles.notesInput}
+                  className={`${styles.notesInput} no-print`}
                   value={editNotes}
                   onChange={e => setEditNotes(e.target.value)}
                   placeholder="Add notes about this session..."
@@ -542,9 +596,14 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                 <button className={styles.saveNotesBtn} onClick={saveNotes} disabled={savingNotes}>
                   {savingNotes ? 'Saving...' : 'Save Notes'}
                 </button>
+                {editNotes.trim() && (
+                  <div className="diq-print-only" style={{ fontSize: 11, lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{editNotes}</div>
+                )}
               </div>
 
-              <div className={styles.section}>
+              </div>
+              <div className="diq-report-right">
+              <div className={`${styles.section} diq-ai`}>
                 <div className={styles.aiHeader}>
                   <h3 className={styles.sectionTitle}>⚡ AI Analysis</h3>
                   {playerSessions.length > 0 && (
@@ -628,7 +687,7 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                               <div style={{ fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#27500A', marginBottom: 6 }}>
                                 ✅ Strengths
                               </div>
-                              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{strengthsMatch[1].replace(/\*\*/g, '').trim()}</p>
+                              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{strengthsMatch[1].replace(/\*\*/g, '').replace(/[\s—–-]+$/, '')}</p>
                             </div>
                           )}
                           {opportunitiesMatch && (
@@ -636,7 +695,7 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                               <div style={{ fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#7A5200', marginBottom: 6 }}>
                                 🎯 Opportunities
                               </div>
-                              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{opportunitiesMatch[1].replace(/\*\*/g, '').trim()}</p>
+                              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{opportunitiesMatch[1].replace(/\*\*/g, '').replace(/[\s—–-]+$/, '')}</p>
                             </div>
                           )}
                           {drillsMatch && (
@@ -654,6 +713,8 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                     })()}
                   </div>
                 )}
+              </div>
+              </div>
               </div>
             </div>
           )}
