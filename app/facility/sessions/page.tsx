@@ -42,12 +42,12 @@ function metricDisplayValue(key: string, value: any): string {
   return String(value)
 }
 
-// Two-column layout on wide screens, and a one-page print / PDF layout.
+// session-report-v2: Two-column layout on wide screens, and a one-page print / PDF layout.
 const REPORT_CSS = `
 .diq-print-only{display:none}
 .diq-report-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media (min-width:1150px){.diq-report-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
-.diq-metrics{grid-template-columns:repeat(auto-fill,minmax(118px,1fr)) !important;gap:10px !important}
+.diq-metrics{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(118px,1fr)) !important;gap:10px !important}
 @media print{
   @page{size:letter portrait;margin:0.4in}
   html,body{background:#fff !important}
@@ -56,7 +56,7 @@ const REPORT_CSS = `
   .diq-main{width:100% !important;max-width:none !important;padding:0 !important;margin:0 !important;overflow:visible !important}
   .diq-detail{box-shadow:none !important;border:none !important;padding:0 !important;max-width:none !important;margin:0 !important}
   .diq-report-grid{display:block !important}
-  .diq-metrics{grid-template-columns:repeat(6,1fr) !important;gap:6px !important;margin-bottom:10px !important}
+  .diq-metrics{display:grid !important;grid-template-columns:repeat(6,1fr) !important;gap:6px !important;margin-bottom:10px !important}
   .diq-metric{padding:6px 4px !important;break-inside:avoid}
   .diq-metric-value{font-size:15px !important;line-height:1.1 !important}
   .diq-metric-label{font-size:7.5px !important}
@@ -352,7 +352,7 @@ export default function FacilitySessions() {
       ? `Session type: ${selectedSession.session_type === 'tee' ? 'Off Tee' : selectedSession.session_type === 'front_toss' ? 'Front Toss' : selectedSession.session_type === 'machine' ? 'Pitching Machine' : 'Live Pitching'}${selectedSession.avg_pitch_speed ? ` at ${selectedSession.avg_pitch_speed} mph avg` : ''}`
       : 'Session type: Unknown'
 
-    const analysisRules = `Rules: Use only the numbers given below. They are a one-session summary, so you cannot see individual swings: do not describe single "outlier" swings or anything the numbers do not show. Percent metrics are already shown as percents. Do not call a metric weak or strong unless the other numbers support that, and do not make up definitions for metrics. Do not end any section with dashes or separator lines.`
+    const analysisRules = `Rules: Use only the numbers given below. They are a one-session summary, so you cannot see individual swings: do not describe single "outlier" swings or anything the numbers do not show. Percent metrics are already shown as percents. Do not call a metric weak or strong unless the other numbers support that, and do not make up definitions for metrics. Do not compare against benchmarks, norms or levels of play that are not given to you, and do not say a number is low or high unless the data itself shows it. Keep the tone encouraging and factual, and describe what the numbers show rather than diagnosing causes. Do not end any section with dashes or separator lines.`
 
     const prompt = compareSession
       ? `You are a professional baseball development coach analyzing HitTrax session data for ${selectedSession.player_name} at ${facilityProfile?.name}.
