@@ -664,10 +664,10 @@ ${selectedSession.notes ? `\nCoach notes: ${selectedSession.notes}` : ''}`
                     )}
                     {(() => {
                       // Normalize both markdown (## STRENGTHS) and plain (STRENGTHS:) formats
+                      // session-report-v3: accept STRENGTHS, STRENGTHS:, **STRENGTHS**, ## STRENGTHS (and the same for the other two)
+                      // session-report-v4: headings are found anywhere (inline or own line), in any style; ALL CAPS only so normal prose is never touched
                       const normalized = aiReport
-                        .replace(/^#{1,3}\s*STRENGTHS\s*/im, 'STRENGTHS:')
-                        .replace(/^#{1,3}\s*OPPORTUNITIES\s*/im, 'OPPORTUNITIES:')
-                        .replace(/^#{1,3}\s*RECOMMENDED DRILLS\s*/im, 'RECOMMENDED DRILLS:')
+                        .replace(/[#*]*\s*\b(STRENGTHS|OPPORTUNITIES|RECOMMENDED DRILLS)\b[\s*]*:?[\s*]*/g, '\n$1: ')
                         // Also handle "# PLAYER NAME — HITTRAX SESSION ANALYSIS" style headers
                         .replace(/^#[^#\n]*\n/m, '')
 
